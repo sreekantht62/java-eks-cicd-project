@@ -91,18 +91,23 @@ stage('4. SonarQube Analysis') {
             }
         }
 
-        stage('6. Trivy Image Scan') {
-            steps {
-                // Fail the pipeline when an unfixed or fixed HIGH/CRITICAL issue is found.
-                sh '''
-                    trivy image --no-progress \\
-                      --ignore-unfixed \\
-                      --severity HIGH,CRITICAL \\
-                      --exit-code 1 \\
-                      "$IMAGE_URI"
-                '''
-            }
+        
+stage('6. Trivy Image Scan') {
+    steps {
+        withEnv(['TMPDIR=/var/lib/jenkins/tmp']) {
+            sh '''
+                trivy image \
+                  --no-progress \
+                  --cache-dir /var/lib/jenkins/.cache/trivy \
+                  --ignore-unfixed \
+                  --severity HIGH,CRITICAL \
+                  --exit-code 1 \
+                  "$IMAGE_URI"
+            '''
         }
+    }
+}
+
 
         stage('7. Push Image to ECR') {
             steps {
