@@ -1,0 +1,10 @@
+.git
+.github
+.idea
+.vscode
+*.iml
+README.md
+Jenkinsfile
+k8s/
+src/
+pom.xml
