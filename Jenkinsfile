@@ -41,17 +41,32 @@ pipeline {
             }
         }
 
-        stage('4. SonarQube Analysis') {
-            steps {
-                withSonarQubeEnv('SonarQube') {
-                    sh '''
-                        mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \\
-                          -Dsonar.projectKey="$SONAR_PROJECT_KEY" \\
-                          -Dsonar.projectName="Java EKS Demo App"
-                    '''
-                }
-            }
+        
+stage('4. SonarQube Analysis') {
+    steps {
+        withSonarQubeEnv(
+            installationName: 'SonarQube',
+            credentialsId: 'sonar-token'
+        ) {
+            sh '''
+                set +x
+
+                if [ -z "$SONAR_AUTH_TOKEN" ]; then
+                    echo "ERROR: SonarQube token was not injected by Jenkins"
+                    exit 1
+                fi
+
+                export SONAR_TOKEN="$SONAR_AUTH_TOKEN"
+
+                mvn -B \
+                org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar \
+                -Dsonar.projectKey=java-eks-app \
+                -Dsonar.projectName="Java EKS Demo App"
+            '''
         }
+    }
+}
+
 
         stage('4a. SonarQube Quality Gate') {
             steps {
